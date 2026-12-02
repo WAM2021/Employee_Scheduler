@@ -1,47 +1,54 @@
 # Employee Scheduler Program Documentation
 
 ## Overview
-The Employee Scheduler is a comprehensive Python application built with Tkinter for managing employee schedules, availability, and store hours. The program features a modern dark-mode UI with copy/paste functionality, conflict detection, store modification undo system, enhanced mouse wheel scrolling, transparent modified hours display, heatmap analytics, automatic data cleanup, and automatic update capabilities.
+The Employee Scheduler is a comprehensive Python application built with Tkinter for managing employee schedules, availability, and store hours. The program features a modern dark-mode UI with copy/paste functionality, conflict detection, store modification undo system, enhanced mouse wheel scrolling, transparent modified hours display, employee-hours heatmaps, weekly staff-coverage reports, employee charts, employee and monthly notes, to-do lists, automatic data cleanup, automatic update capabilities, a weekly schedule view, and reusable shift preset management.
 
-**Version:** 1.0.6  
-**Main File:** WorkScheduler.py  
-**Total Lines:** ~7400+ lines  
-**Framework:** Tkinter/TTK with custom styling  
+- **Version:** 1.1.0
+- **Entry Point:** `WorkScheduler.py`
+- **Framework:** Tkinter/TTK with custom styling
 
 ---
 
 ## Program Structure
 
-### Constants and Configuration (Lines 15-30)
-- `APP_VERSION = "1.0.6"` - Current application version
-- `GITHUB_REPO = "WAM2021/Employee_Scheduler"` - Repository for updates
-- `UPDATE_CHECK_URL` - GitHub API endpoint for version checking
-- `DATA_FILE = "employees.json"` - Primary data storage file
-- `DATE_FMT = "%Y-%m-%d"` - Standard date format
-- `TIME_FMT = "%I:%M %p"` - Standard time format (12-hour)
+### Module Layout
+- `WorkScheduler.py` remains the executable entry point and re-exports the application's public helpers for compatibility.
+- `app.py` composes `WorkSchedulerApp` from the focused UI mixins.
+- `app_shell.py` contains application startup, shared dialogs, settings, and update UI.
+- `employee_management.py` contains employee, shift, availability, and store-change workflows.
+- `schedule_management.py` contains schedule views, calendar interactions, and PDF generation.
+- `preferences_ui.py` contains appearance and store-hours preference UI.
+- `notes_ui.py` contains the employee notes, month notes, and to-do list tab.
+- `scheduler_data.py` owns data persistence, date cleanup, time generation, and store-hours lookup.
+- `schedule_reports.py` builds employee-chart and weekly-coverage data and formats report labels.
+- `update_manager.py` owns version metadata and update-check/apply helpers.
 
 ---
 
 ## Utility Functions
 
 ### Data Management Functions
-- **`ensure_data_file()`** (Lines 32-47) - Creates default JSON structure if file doesn't exist
-- **`load_data()`** (Lines 45-68) - Loads employee data with backwards compatibility and automatic cleanup
-- **`save_data(data)`** (Lines 70-72) - Saves data to JSON file with automatic cleanup
-- **`get_date_months_ago(reference_date, months)`** (Lines 76-86) - Calculates cutoff date for data retention
-- **`clean_old_data(data, months=6)`** (Lines 87-138) - Removes schedule and day-off entries older than specified months
-- **`generate_times(start_str, end_str, interval_minutes=30)`** (Lines 140-148) - Creates time intervals
-- **`get_store_hours_for_date(date_str, store_hours_data)`** (Lines 150-163) - Gets store hours for specific date
+- **`ensure_data_file()`** - Creates the default JSON structure if the data file does not exist
+- **`load_data()`** - Loads employee data with backwards compatibility and automatic cleanup
+- **`save_data(data)`** - Saves data to JSON with automatic cleanup
+- **`get_date_months_ago(reference_date, months)`** and **`clean_old_data(data, months=6)`** - Apply data-retention cleanup
+- **`generate_times(start_str, end_str, interval_minutes=30)`** - Creates time intervals
+- **`get_store_hours_for_date(date_str, store_hours_data)`** - Gets store hours for a specific date
 
 ### Version Management Functions
 - **`version_compare(version1, version2)`** - Compares version strings
 - **`check_for_updates(callback=None)`** - Background update checking
 - **`apply_update(update_file_path=None)`** - Launches update assistant
-- **`create_update_assistant()`** - Creates update executable
 
 ### Utility Helper Functions
 - **`friendly_weekday_name(dt)`** - Returns weekday name
 - **`format_time_simple(time_str)`** - Converts time format for display
+
+### Notes Tab
+- The Notes tab follows Store Hours in the main navigation.
+- Employee Notes are saved per employee, Month Notes are saved per `YYYY-MM`, and edits save automatically.
+- The To-Do List supports adding tasks, marking them complete or reopening them, deleting individual tasks, and clearing all completed tasks. It records added and completed dates; older tasks without date history display a dash.
+- Notes and tasks are stored under the `notes` key in the existing `employees.json` data file.
 
 ---
 
@@ -140,14 +147,15 @@ Comprehensive dark mode color palette including:
 #### Shift Validation System
 - **`validate_shift_scheduling(...)`** (Lines 2054-2165) - Comprehensive validation for:
   - Employee availability conflicts
-  - Existing shift overlaps
+  - Existing assignments for the same employee on that day
   - Time-off request conflicts
   - Store hours compliance
 
 ### Schedule Management Tab
 
 #### Calendar Interface
-- **`setup_schedule_tab()`** (Lines 2736-2795) - Creates calendar view with navigation
+- **`setup_schedule_tab()`** (Lines 2736-2795) - Creates the month-view calendar with navigation
+- **`setup_week_schedule_tab()`** - Creates the weekly schedule view that presents one full week at a time
 - **`draw_calendar()`** (Lines 4924-6233) - Enhanced calendar rendering with:
   - Dynamic cell sizing and responsive design
   - Shift display with 2-column layout
@@ -159,6 +167,15 @@ Comprehensive dark mode color palette including:
 #### Calendar Navigation
 - **`prev_month()`** (Lines 2797-2803) - Navigates to previous month
 - **`next_month()`** (Lines 2805-2811) - Navigates to next month
+- **`prev_week()` / `next_week()`** - Navigates between weekly schedule views while keeping the current week context
+- Schedule views refresh only while visible; changes made elsewhere are reflected when the view is next selected.
+- Schedule refreshes use a slower fade confined to the calendar area; navigation controls remain visible, and the calendar is rebuilt while covered before fading back in after Tkinter has processed its layout and display updates. Refreshes during a modal schedule dialog skip the overlay animation so the dialog remains unobstructed.
+
+#### Employee Stats Dialog
+- **`show_employee_stats()`** - Opens a tabbed statistics dialog with the existing monthly weekly-hours heatmap and a date-selectable staff coverage report.
+- **`build_weekly_staff_coverage(data, week_start)`** - Builds a Monday–Sunday coverage report using store hours, scheduled shifts, and half-hour/shift-change intervals. It includes overnight shifts, reports staff on duty, and summarizes staffed, uncovered, and total staff-hours.
+- The Employee Charts tab provides a selectable employee and date range, with vertically scrollable monthly-hours, shift-distribution, and weekly-hours-trend graphs.
+- **`build_employee_chart_data(data, employee_name, start_date, end_date)`** - Aggregates inclusive-range monthly and weekly hours and categorizes shifts by start time (morning before noon, afternoon before 5 PM, evening from 5 PM).
 
 #### Copy/Paste System (Lines 6238-6509)
 Modern shift copying functionality with conflict detection:
@@ -213,6 +230,8 @@ Modern shift copying functionality with conflict detection:
   - Add new shift interface
   - Store hours integration
   - Employee validation
+  - Reusable shift preset loading and management helpers
+  - Additional preset selector directly under the employee selector for faster shift entry
 
 - **`edit_shift_dialog(...)`** (Lines 1091-1197) - Individual shift editing dialog
 

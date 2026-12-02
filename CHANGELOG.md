@@ -5,6 +5,45 @@ All notable changes to the Employee Scheduler project will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-01
+
+### ✨ Added
+- Added a Notes & To-Do tab with employee notes, monthly notes, and persistent tasks.
+- Added a weekly staff-coverage report with staffed/uncovered intervals and hours summaries.
+- Added employee charts for monthly hours, shift distribution, and weekly trends.
+
+### 🎨 Improved
+- Split the application into focused UI, schedule, data, and reporting modules.
+- Schedule tabs now reveal their content with a fade-in after selection.
+
+## [1.0.8] - 2026-07-22
+
+### ✨ Added
+- **Schedule Week View Tab**
+  - Added a new `Schedule (Week View)` tab positioned alongside the monthly view
+  - Displays one full week of scheduled shifts in a compact, weekly layout
+  - Preserves the same shift editing interactions and dialog behavior as the month view
+
+- **Preset Shift Loading in the Day Editor**
+  - Added a second preset selector directly below `Employee:` and above `Start Time:`
+  - This new dropdown loads the same saved shift presets as the preset manager section
+  - Makes preset reuse faster and more discoverable during shift entry
+
+- **Preset Shift Manager UX Improvements**
+  - Shift presets are now presented inside a collapsible section with a standard arrow indicator
+  - The preset section is collapsed by default to reduce visual clutter
+  - Clicking the section header toggles the preset controls open and closed
+
+### 🎨 Improved
+- Clarified preset management instructions so first-time users can understand the save workflow more easily
+- Reworked preset button labeling and helper copy to make the preset workflow more intuitive
+- Kept the preset selector and preset section synchronized so saved presets appear consistently across the dialog
+
+### 🐛 Fixed
+- Added validation to prevent saving a preset unless both start and end times are selected
+- Added validation to block invalid preset time ranges where the start time is later than the end time
+- Added confirmation dialogs before deleting a preset and before overwriting an existing preset name
+
 ## [1.0.7] - 2026-05-25
 
 ### ✨ Improved

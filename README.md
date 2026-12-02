@@ -2,7 +2,7 @@
 
 A comprehensive employee scheduling application built with Python and Tkinter, featuring intelligent scheduling validation, modern UI design, and powerful management tools.
 
-![Employee Scheduler](https://img.shields.io/badge/Version-1.0.7-blue.svg)
+![Employee Scheduler](https://img.shields.io/badge/Version-1.1.0-blue.svg)
 ![Python](https://img.shields.io/badge/Python-3.7+-green.svg)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
@@ -10,7 +10,7 @@ A comprehensive employee scheduling application built with Python and Tkinter, f
 
 ### Core Scheduling
 - **Intelligent Shift Management** - Create, edit, and delete employee shifts with comprehensive validation
-- **Statistics and Colors** - Intuitive calendar interface with visual feedback
+- **Employee Statistics** - Weekly-hours heatmap, selectable-week staff coverage report, and employee charts for monthly hours, shift distribution, and weekly trends
 - **Copy/Paste Shifts** - Easily duplicate schedules across different days
 - **Store Hours Integration** - Schedule options automatically adjust to store operating hours
 
@@ -38,6 +38,7 @@ A comprehensive employee scheduling application built with Python and Tkinter, f
 - **Data Export/Import** - Backup and restore scheduling data
 - **Auto-Update System** - Built-in update checking and installation
 - **Professional Calendar View** - Month-by-month schedule overview
+- **Notes & To-Do** - Save employee and monthly notes, and manage dated tasks
 
 ## Quick Start
 
@@ -93,7 +94,7 @@ Alternatively, download the pre-built executable from the [Releases](https://git
 The system automatically checks for:
 - Employee availability conflicts
 - Requested time-off conflicts  
-- Shift overlap detection
+- Employees already scheduled for that day
 - Store hours compliance
 
 #### Copy/Paste Workflows
@@ -105,6 +106,11 @@ The system automatically checks for:
 - Hover over any menu button for helpful tooltips
 - Get detailed feedback for all copy/paste/delete operations
 - Clear conflict messages with resolution options
+
+#### Employee Stats
+- Open **Employee Stats** from the schedule view to see the existing weekly-hours heatmap.
+- Select **Staff Coverage** to choose a date and review the Monday–Sunday week. The report lists scheduled employees in 30-minute or shift-change intervals, highlights periods with no staff, and summarizes open, staffed, uncovered, and staff-hours.
+- Select **Employee Charts**, choose a staff member and date range, then scroll through monthly hours, morning/afternoon/evening shift distribution, and weekly hour-trend graphs.
 
 ## UI Improvements (v1.0.3)
 
@@ -141,23 +147,26 @@ When conflicts are detected, users receive detailed information:
 - Clear description of each conflict
 - Option to proceed despite conflicts
 - Suggested resolutions where applicable
+- Days with shifts saved despite a confirmed conflict are highlighted saturated orange in the calendar. The highlight clears and the conflict marker is removed when the shift no longer conflicts under the current scheduling validation rules, including employee availability, time-off requests, store modifications, and same-day assignments.
 
 ## File Structure
 
 ```
 Employee_Scheduler/
-├── WorkScheduler.py           # Main application file
-├── employees.json             # Employee and schedule data
-├── requirements.txt           # Python dependencies
-├── build_exe.bat             # Executable build script
-├── Employee_Scheduler_v1.0.7.spec # PyInstaller specification
-├── README.md                 # This file
-├── docs/                     # Documentation files
-│   ├── UI_MODERNIZATION_SUMMARY.md
-│   └── DARK_MODE_SUMMARY.md
-└── test/                     # Test scripts
-    ├── test_validation.py
-    └── test_sorting.py
+├── WorkScheduler.py                 # Application entry point
+├── app.py                           # Application class composition
+├── app_shell.py                     # Startup, shared UI, and settings
+├── employee_management.py           # Employee and shift workflows
+├── schedule_management.py           # Schedule views and PDF generation
+├── preferences_ui.py                # Store-hours and appearance settings
+├── notes_ui.py                      # Notes and to-do UI
+├── scheduler_data.py                # Data persistence and date helpers
+├── schedule_reports.py              # Coverage and employee-chart data
+├── update_manager.py                # Version checks and update helpers
+├── requirements.txt                 # Python dependencies
+├── Employee_Scheduler_v1.1.0.spec   # PyInstaller specification
+├── CHANGELOG.md                     # Release history
+└── README.md                        # This file
 ```
 
 ## Development
@@ -193,7 +202,7 @@ Employee_Scheduler/
 pip install pyinstaller
 
 # Build executable
-pyinstaller Employee_Scheduler_v1.0.3.spec
+pyinstaller Employee_Scheduler_v1.1.0.spec
 ```
 
 ## Data Format
@@ -238,11 +247,31 @@ The application stores data in JSON format:
 }
 ```
 
-## What's New in v1.0.7
+## What's New in v1.1.0
 
-### Minor Improvements
-- **Schedule Conflict Dialog Enhancement** - Increased popup width for better readability during conflict review
-- **UI Polish** - Improved layout of conflict details and action buttons for a smoother scheduling experience
+### New Features
+- **Notes & To-Do tab** - Keep notes per employee or month and maintain a persistent to-do list alongside the schedule.
+- **Staff Coverage report** - Review staffed and uncovered periods across a selected week, with open-hours and staff-hours summaries.
+- **Employee Charts** - View an employee's monthly hours, shift distribution, and weekly hour trends over a selected date range.
+
+### Improvements
+- **Modular application structure** - Split the application into focused UI, schedule, data, and reporting modules while keeping `WorkScheduler.py` as the launcher.
+- **Release metadata and packaging** - Updated the application version and PyInstaller build specification for v1.1.0.
+
+## What's New in v1.0.8
+
+### New Features
+- **Schedule (Week View)** - Added a dedicated weekly schedule tab for reviewing one full week of shifts with the same editing workflow as the monthly view
+- **Preset Shift Loading** - Added a new preset selector directly under the employee dropdown for faster shift entry
+- **Collapsible Preset Section** - Shift preset controls are now collapsed by default and can be expanded with a standard arrow toggle
+
+### Improvements
+- **Preset Workflow Clarity** - Improved helper text and button labeling so first-time users understand how to save and reuse shift presets
+- **Preset Safety Checks** - Added validation to require both start and end times before saving, and to prevent invalid time ranges
+- **Confirmation Prompts** - Added safety confirmations before deleting or overwriting existing presets
+
+### Fixes
+- Synchronized the new load-preset dropdown with the existing saved preset section so both selectors always show the same available presets
 
 ## What's New in v1.0.3
 
